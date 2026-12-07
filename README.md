@@ -40,6 +40,52 @@ Tuning started from Ziegler-Nichols. Kp was raised until the robot oscillated st
 
 ![Sustained oscillation at Ku](docs/oscillation_plot.png)
 
+## v1: measured data, model and controller comparison
+Figures in `docs/v1_model/`.
+
+> **Status:** the MATLAB and MuJoCo code behind these figures is not in this repository yet. Everything except the measured data is simulation.
+
+### Measured on the real robot (PID)
+![Measured release tests and balancing log](docs/v1_model/measured_only.png)
+
+- **Release tests.** Released from 7° or 21°, the robot returns to its 6.2° balance point in about 0.5 s. Each test is a 1 s log.
+- **15 s balancing log.** The angle stays between 5.4° and 7.1° with no trend. A steady oscillation of about 1 Hz and 0.8° peak to peak never dies out.
+- **Not measured:** position and drift, because the wheel encoders are not read yet.
+
+### Model fitted to the release tests
+![Model vs measured](docs/v1_model/1_model_vs_measured.png)
+
+A model with PWM as the input was fitted to the release tests.
+- It follows the 7° release closely (RMSE 0.36°) and the 21° release reasonably (RMSE 1.10°).
+- It does **not** match the release from 0° (RMSE 1.21°). There the measured angle wanders between 3.6° and 6.3°, while the model stays between 5.8° and 6.7°.
+
+### PID vs Cascade PID vs LQR (simulation)
+The three controllers were run on the fitted model in MATLAB, then in MuJoCo.
+
+![PID vs Cascade PID vs LQR](docs/v1_model/2_pid_vs_lqr.png)
+
+- **PID** brings the angle back fastest. It has no position feedback, so the robot keeps rolling: 0.85 m in 4 s after the 21° release. After the push it rolls away and falls.
+- **Cascade PID and LQR** recover more slowly but return to their starting position.
+
+![Summary](docs/v1_model/3_slide_summary.png)
+
+**ITAE over 10 runs with different sensor noise:**
+
+![ITAE, nominal model](docs/v1_model/4_itae_nominal.png)
+
+**Robustness.** The same runs with the motor torque constant scaled by 0.7 and 1.3. With a weaker motor (×0.7), PID falls in 10 / 10 runs after the 21° release and after the push. Cascade PID and LQR stay up in every case.
+
+![ITAE, scaled motor constant](docs/v1_model/5_itae_robustness.png)
+
+**MuJoCo check.** The same controllers in MuJoCo give almost the same angle response as MATLAB. The PID drift is smaller in MuJoCo: 0.61 m against 0.85 m after 4 s.
+
+![MATLAB vs MuJoCo](docs/v1_model/matlab_vs_mujoco.png)
+![MuJoCo, three controllers](docs/v1_model/mujoco_pid_cascade_lqr.png)
+
+| Release from 21° | Push 0.2 N·s at t = 1 s |
+|---|---|
+| ![release](docs/v1_model/release.gif) | ![push](docs/v1_model/push.gif) |
+
 ## SBR3 main board
 | Block | Parts |
 |---|---|
